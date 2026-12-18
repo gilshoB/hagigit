@@ -321,7 +321,7 @@ html,body{min-height:100%}
 .note-view .nitem>i{flex:none;font-style:normal;margin-top:.28em}
 .note-view .nbul>i{width:6px;height:6px;border-radius:50%;background:var(--c-strong,var(--accent));margin:.62em 5px 0}
 .note-view .nnum>i{min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--c-tint,var(--accent-soft));color:var(--c-strong,var(--accent));font-size:12.5px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums;margin-top:.12em}
-.note-view .ncheck>i{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:12px;line-height:1}
+.note-view .ncheck>i{cursor:pointer;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:12px;line-height:1}
 .note-view .ncheck.on>i{background:var(--done);border-color:var(--done);color:#fff}
 .note-view .ncheck.on>i::before{content:"✓"}
 .note-view .ncheck.on>span{color:var(--faint);text-decoration:line-through}
@@ -448,3 +448,5 @@ button,a,[role="button"],.chip,.lchip,summary{touch-action:manipulation;-webkit-
 .freshdot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--c-strong,var(--accent));margin-inline-end:7px;vertical-align:2px}
 .freshnote{color:var(--c-strong,var(--accent));font-weight:600;white-space:nowrap}
 .freshnote .freshdot{width:6px;height:6px;margin-inline-end:4px;vertical-align:1px}
+.note-view .ncheck>i{position:relative}
+.note-view .ncheck>i::after{content:"";position:absolute;inset:-11px -9px}   /* a finger-sized tap target */

@@ -1115,7 +1115,12 @@ function renderNote(first){
   area.addEventListener("blur", () => { flushNote(); showNoteView(); });
   area.addEventListener("keydown", continueList);
   const view = $("#noteView");
-  view.addEventListener("click", e => { if (e.target.closest("a")) return; const ln = e.target.closest("[data-ln]"); editNote(ln ? Number(ln.dataset.ln) : null, ln); });
+  view.addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    const ln = e.target.closest("[data-ln]");
+    if (ln && ln.classList.contains("ncheck") && e.target.closest(".ncheck > i")){ toggleNoteItem(Number(ln.dataset.ln)); return; }
+    editNote(ln ? Number(ln.dataset.ln) : null, ln);
+  });
   view.addEventListener("keydown", e => { if (e.key === "Enter" && !e.target.closest("a")){ e.preventDefault(); editNote(); } });
   loadThumbs();
   // opening a task never pops the keyboard: labels, repeat and calendar stay in view; tapping the note starts typing
@@ -1156,7 +1161,8 @@ function noteLine(line){
     if ((m = line.match(/^\s*#{1,3}\s+(.*)$/))) return `<div class="nl nhead">${inlineNote(m[1])}</div>`;
     if ((m = line.match(/^\s*(?:[-•*]\s*)?\[( |x|X|v|V|✓)?\]\s*(.*)$/))) return `<div class="nl nitem ncheck${m[1] && m[1] !== " " ? " on" : ""}"><i></i><span>${inlineNote(m[2])}</span></div>`;
     if ((m = line.match(/^\s*(\d{1,3})[.)]\s+(.*)$/))) return `<div class="nl nitem nnum"><i>${m[1]}</i><span>${inlineNote(m[2])}</span></div>`;
-    if ((m = line.match(/^\s*[-•*]\s+(.*)$/))) return `<div class="nl nitem nbul"><i></i><span>${inlineNote(m[1])}</span></div>`;
+    if ((m = line.match(/^\s*\*(?!\*)\s*(.+)$/))) return `<div class="nl nitem ncheck"><i></i><span>${inlineNote(m[1])}</span></div>`;   // "* " = a to-do
+    if ((m = line.match(/^\s*[-•]\s+(.*)$/))) return `<div class="nl nitem nbul"><i></i><span>${inlineNote(m[1])}</span></div>`;
     return `<div class="nl">${inlineNote(line)}</div>`;
   }
 }
@@ -1173,6 +1179,16 @@ function continueList(e){
   if (!content.trim()) a.setRangeText("", lineStart, pos, "end");
   else a.setRangeText("\n" + (num ? `${num[1]}${Number(num[2]) + 1}${num[3]} ` : `${bul[1]}${bul[2]} `), pos, pos, "end");
   a.dispatchEvent(new Event("input"));
+}
+// a to-do line in a note: "* milk" ⇄ "* [x] milk" (also "[ ]"/"[x]" lines)
+function toggleNoteItem(n){
+  const a = $("#noteArea"); if (!a) return;
+  const lines = a.value.split("\n"); const line = lines[n]; if (line == null) return;
+  const m = line.match(/^(\s*)(?:([-•*])\s*)?\[( |x|X|v|V|✓)?\]\s*(.*)$/);
+  if (m) lines[n] = (m[3] && m[3] !== " ") ? `${m[1]}${m[2] === "*" || !m[2] ? "* " : `${m[2]} [ ] `}${m[4]}` : `${m[1]}${m[2] ? m[2] + " " : ""}[x] ${m[4]}`;
+  else { const t = line.match(/^(\s*)\*(?!\*)\s*(.*)$/); if (!t) return; lines[n] = `${t[1]}* [x] ${t[2]}`; }
+  a.value = lines.join("\n");
+  a.dispatchEvent(new Event("input")); flushNote(); showNoteView();
 }
 function showNoteView(){
   const a = $("#noteArea"), v = $("#noteView"); if (!a || !v) return;
